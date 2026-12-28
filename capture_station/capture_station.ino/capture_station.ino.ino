@@ -1,19 +1,34 @@
 // Blink an LED on pin 9
 
-const int LED_PIN = 9;          
+const int LED_PIN = 9;  
+const int BUTTON_PIN = 2;       // button between pin 2 and ground
 
-void setup() {                  // runs once, when the board powers on or resets
-  pinMode(LED_PIN, OUTPUT);     // pin 9 is an output: the board drives it HIGH or LOW
-  Serial.begin(115200);         // start Serial at 115200 bits per second
-  Serial.println("Stage 1 ready");
+int lastState = HIGH;           // last reading; starts "not pressed"
+
+void setup() {                    
+  pinMode(LED_PIN, OUTPUT);            // pin 9 is an output: the board drives it HIGH or LOW
+  pinMode(BUTTON_PIN, INPUT_PULLUP);   // internal pull-up: HIGH when released, LOW when pressed
+  Serial.begin(115200);                // start Serial at 115200 bits per second
+  Serial.println("Stage 2 ready: press the button");
 }
 
-void loop() {                   // runs over and over forever
-  digitalWrite(LED_PIN, HIGH);  // pin 9 to 5 V: current flows, LED on
-  Serial.println("LED on");
-  delay(500);                   // wait half a second
+void loop() {                 
+  int state = digitalRead(BUTTON_PIN);    // read pin 2
+  
+  if (state == LOW) {
+    digitalWrite(LED_PIN, HIGH);
+  } else {
+    digitalWrite(LED_PIN, LOW);
+  }
 
-  digitalWrite(LED_PIN, LOW);   // pin 9 to 0 V: no current, LED off
-  Serial.println("LED off");
-  delay(500);
+  if (state != lastState) {              // print only when it changes
+    if (state == LOW) {
+      Serial.println("pressed");
+    } else {
+      Serial.println("released");
+    }
+    lastState = state;
+  }
+
+  delay(10);       // a short pause hides contact bounce
 }
